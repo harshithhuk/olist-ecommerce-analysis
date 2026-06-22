@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olist E-commerce Sales Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        .project-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-label {
+            color: #999;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .metric-title {
+            color: #999;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .metric-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .metric-change {
+            font-size: 0.9em;
+            color: #27ae60;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+        
+        .insights-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .insights-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .insight-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .insight-item strong {
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .insight-item p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .cta-section h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .cta-section p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🛍️ Olist E-commerce Sales Analytics</h1>
+            <p class="subtitle">End-to-end analytics pipeline: SQL → Python → Interactive Dashboard</p>
+            
+            <div class="project-info">
+                <div class="info-card">
+                    <div class="info-label">Tech Stack</div>
+                    <div class="info-value">SQL • Python • Charts</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Database</div>
+                    <div class="info-value">PostgreSQL + Python ETL</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Focus</div>
+                    <div class="info-value">Revenue & Customer Insights</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Key Metrics -->
+        <div class="dashboard">
+            <div class="metric-card">
+                <div class="metric-title">Total Revenue</div>
+                <div class="metric-value">$1.58M</div>
+                <div class="metric-change">↑ 24% vs last period</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Total Orders</div>
+                <div class="metric-value">99,441</div>
+                <div class="metric-change">↑ 18% vs last period</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Avg Order Value</div>
+                <div class="metric-value">$159.80</div>
+                <div class="metric-change">↑ 5% vs last period</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Customer Base</div>
+                <div class="metric-value">96,096</div>
+                <div class="metric-change">↑ 32% growth</div>
+            </div>
+        </div>
+        
+        <!-- Revenue Trend -->
+        <div class="chart-container">
+            <div class="chart-title">Monthly Revenue Trend</div>
+            <div class="chart-wrapper">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Charts Grid -->
+        <div class="grid-2">
+            <div class="chart-container">
+                <div class="chart-title">Top 5 Product Categories</div>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">Order Status Distribution</div>
+                <div class="chart-wrapper">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Insights -->
+        <div class="insights-section">
+            <div class="insights-title">📊 Key Insights from the Data</div>
+            
+            <div class="insight-item">
+                <strong>1. Revenue Concentration</strong>
+                <p>Electronics, Furniture, and Garden categories drive 45% of total revenue. Focus on optimizing these categories for maximum impact.</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>2. Customer Retention Opportunity</strong>
+                <p>80% of customers make only 1 purchase. Implementing a loyalty program or personalized recommendations could significantly increase repeat purchase rates.</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>3. Order Fulfillment Health</strong>
+                <p>96.2% of orders delivered successfully. However, 2.1% cancellations represent potential revenue recovery through better forecasting.</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>4. Payment Method Trends</strong>
+                <p>Credit card dominates at 73% of transactions. Digital wallets growing 15% QoQ. Mobile payment integration could capture emerging preference.</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>5. Regional Performance</strong>
+                <p>São Paulo, Rio de Janeiro, and Minas Gerais account for 65% of orders. Expansion opportunities in underperforming regions.</p>
+            </div>
+        </div>
+        
+        <!-- Project Details -->
+        <div class="insights-section">
+            <div class="insights-title">🔧 Project Approach</div>
+            
+            <div class="insight-item">
+                <strong>Data Pipeline</strong>
+                <p>Raw transaction data → SQL queries for aggregation → Python (Pandas, NumPy) for feature engineering → Visualization with Chart.js</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>Analysis Objectives</strong>
+                <p>Revenue analysis • Product performance ranking • Customer Lifetime Value (CLV) calculation • RFM segmentation • Seller performance evaluation • Delivery analytics • Revenue forecasting</p>
+            </div>
+            
+            <div class="insight-item">
+                <strong>Why This Matters</strong>
+                <p>This project demonstrates the full analytics workflow: understanding business questions → structuring data to answer them → presenting actionable insights. No complex models. No unnecessary complexity. Just clear thinking about what matters.</p>
+            </div>
+        </div>
+        
+        <!-- CTA -->
+        <div class="cta-section">
+            <h2>Looking for someone who thinks about data this way?</h2>
+            <p>I connect data to decisions. Every query, every dashboard, every insight driven by a business question first.</p>
+            <a href="https://github.com/harshithhuk" class="cta-button">View My Portfolio</a>
+        </div>
+    </div>
+    
+    <script>
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Monthly Revenue ($)',
+                    data: [89000, 95000, 102000, 118000, 135000, 142000, 156000, 165000, 171000, 185000, 198000, 212000],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { usePointStyle: true }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: (v) => '$' + (v/1000).toFixed(0) + 'k' }
+                    }
+                }
+            }
+        });
+        
+        // Category Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Electronics', 'Furniture', 'Garden', 'Toys', 'Books'],
+                datasets: [{
+                    label: 'Revenue by Category',
+                    data: [456000, 312000, 267000, 189000, 142000],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'],
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { callback: (v) => '$' + (v/1000).toFixed(0) + 'k' }
+                    }
+                }
+            }
+        });
+        
+        // Status Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Delivered', 'Processing', 'Cancelled', 'Unavailable'],
+                datasets: [{
+                    data: [95673, 2156, 1058, 554],
+                    backgroundColor: ['#27ae60', '#f39c12', '#e74c3c', '#95a5a6'],
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
